@@ -1,0 +1,233 @@
+<!doctype html>
+
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Sorpresa interactiva</title>
+  <style>
+    :root{
+      --bg:#fff6fb;
+      --accent:#ff5c8a;
+      --gift:#ffd166;
+      --card:#fff;
+      --blueheart:#5aa9ff;
+      font-family: 'Segoe UI', Roboto, system-ui, -apple-system, "Helvetica Neue", Arial;
+    }
+    html,body{height:100%;margin:0;background:linear-gradient(180deg,var(--bg),#f0f8ff);overflow:hidden}
+    .stage{height:100%;display:flex;align-items:center;justify-content:center;position:relative}/* Botón inicial */
+.start-btn{background:linear-gradient(180deg,#ff6fa3,#ff3b7a);border:none;color:white;padding:18px 28px;border-radius:999px;font-size:20px;cursor:pointer;box-shadow:0 10px 20px rgba(255,90,140,0.2);transition:transform .15s ease}
+.start-btn:active{transform:scale(.98)}
+
+/* Corazones (rojos) */
+.heart{position:fixed;left:50%;top:50%;width:22px;height:22px;transform:translate(-50%,-50%) rotate(45deg);background:var(--accent);border-radius:4px;box-shadow:0 3px 10px rgba(0,0,0,.12);pointer-events:none;z-index:50}
+.heart::before,.heart::after{content:"";position:absolute;width:22px;height:22px;background:var(--accent);border-radius:50%}
+.heart::before{top:-11px;left:0}
+.heart::after{top:0;left:-11px}
+
+/* Botón regalo centrado */
+.gift-btn{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:linear-gradient(180deg,#fff7e6,#ffd88a);border-radius:16px;padding:18px 26px;border:3px solid #f4c06b;cursor:pointer;display:flex;align-items:center;gap:12px;font-weight:700;box-shadow:0 10px 30px rgba(0,0,0,.12);z-index:60}
+.gift-icon{width:38px;height:38px;border-radius:8px;background:linear-gradient(180deg,#ffd4b8,#ffb86b);display:grid;place-items:center;font-size:20px}
+
+/* Sobre/envelope */
+.envelope-wrapper{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:70}
+.envelope{width:260px;height:160px;background:#fff;border-radius:6px;border:2px solid #e0e0e0;position:relative;box-shadow:0 20px 40px rgba(0,0,0,.12);cursor:pointer;overflow:visible}
+.envelope .flap{position:absolute;top:-2px;left:0;right:0;height:0;border-left:130px solid transparent;border-right:130px solid transparent;border-bottom:70px solid #ffefef;transform-origin:top center;transition:transform .6s cubic-bezier(.2,.9,.3,1)}
+.envelope .paper{position:absolute;left:8px;right:8px;top:38px;bottom:8px;background:linear-gradient(180deg,#fff,#fffefc);border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:18px;color:#444;opacity:0;transform:translateY(8px)}
+
+/* folded letter */
+.letter{width:280px;height:180px;background:var(--card);border-radius:6px;border:2px solid #e7e7e7;box-shadow:0 30px 60px rgba(0,0,0,.12);position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:80;padding:18px;display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:flex-start;cursor:pointer}
+.letter .fold{width:100%;height:50%;background:linear-gradient(180deg,#fff,#f7f7f9);border-bottom:1px dashed #eee;transform-origin:top;transition:transform 900ms cubic-bezier(.2,.9,.3,1)}
+.letter .content{width:100%;height:calc(100% - 50%);overflow:auto;opacity:0;transform:translateY(8px);transition:opacity .6s,transform .6s}
+.letter.opened .fold{transform:rotateX(-180deg)}
+.letter.opened .content{opacity:1;transform:translateY(0)}
+
+/* Blue hearts (background while reading) */
+.blue-heart{position:fixed;width:16px;height:16px;transform:rotate(45deg);border-radius:3px;background:var(--blueheart);z-index:40}
+
+/* small helper */
+.hidden{display:none}
+
+/* responsive */
+@media (max-width:520px){
+  .envelope{width:220px;height:140px}
+  .letter{width:90%;height:66%}
+  .start-btn{font-size:18px;padding:14px 20px}
+}
+
+  </style>
+</head>
+<body>
+  <div class="stage" id="stage">
+    <button id="startBtn" class="start-btn">abrir sorpresa</button>
+  </div>  <!-- gift button (hidden until start) -->  <div id="giftBtn" class="gift-btn hidden" role="button" aria-pressed="false">
+    <div class="gift-icon">🎁</div>
+    abreme
+  </div>  <!-- envelope placeholder -->  <div id="envelopeWrap" class="envelope-wrapper hidden" aria-hidden="true">
+    <div id="envelope" class="envelope" title="tocame">
+      <div class="flap"></div>
+      <div class="paper">Toca para abrir</div>
+    </div>
+  </div>  <!-- letter (hidden until envelope clicked) -->  <div id="letter" class="letter hidden" aria-hidden="true">
+    <div class="fold"></div>
+    <div class="content" id="letterContent">
+      <pre style="white-space:pre-wrap;margin:0;font-family:inherit;font-size:16px;line-height:1.4">Un susurro en el viento, un latido en mi corazón,
+Tu nombre es un suspiro, mi locura, mi obsesión.
+En tus ojos encuentro el cielo, en tus risa, mi hogar,
+Y en tus palabras, mi refugio, mi paraíso sin par.Eres el aire que respiro, el sol que me ilumina, La luna que me guía, la estrella que me fascina. Eres mi todo, mi nada, mi siempre y mi jamás.
+
+Hoy que es tu cumpleaños, quiero decirte con anhelo, Que te quiero más que a mí misma, que eres mi corazón. Que cada día sea un regalo, un cariño, un abrazo, Y que nuestro cariño crezca, sin fin, sin plazo.
+
+Eres el dueño de mi alma, el rey de mi corazón, Y en tu cariño, mi niño, encuentro mi salvación. ¡Feliz cumpleaños, mi loquito!</pre> </div>
+
+  </div>  <script>
+    // estado
+    const startBtn = document.getElementById('startBtn');
+    const giftBtn = document.getElementById('giftBtn');
+    const stage = document.getElementById('stage');
+    const envelopeWrap = document.getElementById('envelopeWrap');
+    const envelope = document.getElementById('envelope');
+    const letter = document.getElementById('letter');
+    const letterContent = document.getElementById('letterContent');
+
+    let heartInterval = null;
+    let heartsRunning = false;
+    let blueInterval = null;
+
+    function random(min,max){return Math.random()*(max-min)+min}
+
+    // crear corazones rojos volando
+    function startHearts(){
+      if(heartsRunning) return;
+      heartsRunning = true;
+      heartInterval = setInterval(()=>{
+        const h = document.createElement('div');
+        h.className='heart';
+        const size = Math.floor(random(12,36));
+        h.style.width = size+'px';
+        h.style.height = size+'px';
+        h.style.left = random(5,95)+'%';
+        h.style.top = '110%';
+        h.style.opacity = random(.6,1);
+        document.body.appendChild(h);
+        // animate
+        const duration = random(3000,7000);
+        const endX = random(-100,100);
+        h.animate([
+          {transform:`translateX(0px) translateY(0px) rotate(${random(0,360)}deg) scale(1)`, opacity:1},
+          {transform:`translateX(${endX}px) translateY(-${window.innerHeight+200}px) rotate(${random(0,720)}deg) scale(.9)`, opacity:0}
+        ],{duration,iterations:1,easing:'cubic-bezier(.2,.9,.3,1)'}).onfinish = ()=> h.remove();
+      },80);
+    }
+
+    function stopHearts(){
+      heartsRunning = false;
+      if(heartInterval) clearInterval(heartInterval);
+      // fade existing hearts slower
+      document.querySelectorAll('.heart').forEach(h=>{
+        h.animate([{opacity:1},{opacity:0}],{duration:800,fill:'forwards'}).onfinish=()=>h.remove();
+      });
+    }
+
+    // corazones azules de fondo mientras lee la carta
+    function startBlueHearts(){
+      blueInterval = setInterval(()=>{
+        const b = document.createElement('div');
+        b.className='blue-heart';
+        const size = Math.floor(random(10,28));
+        b.style.width = size+'px';
+        b.style.height = size+'px';
+        b.style.left = random(3,97)+'%';
+        b.style.top = '110%';
+        b.style.opacity = random(.6,1);
+        document.body.appendChild(b);
+        const duration = random(3000,8000);
+        const endX = random(-100,100);
+        b.animate([
+          {transform:`translateX(0px) translateY(0px) rotate(${random(0,360)}deg) scale(1)`, opacity:1},
+          {transform:`translateX(${endX}px) translateY(-${window.innerHeight+200}px) rotate(${random(0,720)}deg) scale(.8)`, opacity:0}
+        ],{duration,iterations:1,easing:'linear'}).onfinish = ()=> b.remove();
+      },120);
+    }
+
+    function stopBlueHearts(){
+      if(blueInterval) clearInterval(blueInterval);
+      document.querySelectorAll('.blue-heart').forEach(h=>{h.remove()});
+    }
+
+    // evento start
+    startBtn.addEventListener('click', ()=>{
+      startBtn.disabled = true;
+      startBtn.animate([{transform:'scale(1)'},{transform:'scale(.96)'}],{duration:120,fill:'forwards'});
+      // iniciar corazones y mostrar boton regalo
+      startHearts();
+      setTimeout(()=>{giftBtn.classList.remove('hidden')},300);
+      // opcional: esconder boton inicio
+      startBtn.style.display='none';
+    });
+
+    // gift click: parar corazones y mostrar sobre
+    giftBtn.addEventListener('click', ()=>{
+      giftBtn.setAttribute('aria-pressed','true');
+      giftBtn.animate([{transform:'translate(-50%,-50%) scale(1)'},{transform:'translate(-50%,-50%) scale(.98)'}],{duration:140});
+      stopHearts();
+      // quitar boton regalo
+      giftBtn.classList.add('hidden');
+      // mostrar sobre con pequeña animacion
+      envelopeWrap.classList.remove('hidden');
+      envelopeWrap.style.opacity = 0;
+      envelopeWrap.animate([{opacity:0, transform:'translateY(10px)'},{opacity:1, transform:'translateY(0)'}],{duration:500,fill:'forwards'});
+    });
+
+    // envelope click => folded letter appears (first click), second click opens fully
+    let envelopeClicked = 0;
+    envelope.addEventListener('click', ()=>{
+      envelopeClicked++;
+      if(envelopeClicked===1){
+        // animate flap close to make it look like being opened then removed
+        const flap = envelope.querySelector('.flap');
+        flap.style.transform = 'rotateX(-160deg)';
+        // tiny delay then remove envelope and show folded letter
+        setTimeout(()=>{
+          envelopeWrap.classList.add('hidden');
+          envelopeWrap.style.display='none';
+          // show folded letter
+          letter.classList.remove('hidden');
+          // start small intro animation
+          letter.style.opacity=0;
+          letter.animate([{opacity:0, transform:'translate(-50%,-40%) scale(.96)'},{opacity:1, transform:'translate(-50%,-50%) scale(1)'}],{duration:560,fill:'forwards'});
+          // show the fold (it will be closed initially). The user must click letter to open fully.
+        },540);
+      }
+    });
+
+    // clicking the letter toggles opened state; first click unfolds, second reveals text and starts blue hearts
+    let letterState = 'folded';
+    letter.addEventListener('click', ()=>{
+      if(letterState==='folded'){
+        // unfold animation
+        letter.classList.add('opened');
+        // after a little delay show content opacity
+        setTimeout(()=>{
+          letterContent.style.opacity=1; // CSS handles transition too
+        },720);
+        letterState='open';
+        // start blue hearts behind
+        startBlueHearts();
+      } else if(letterState==='open'){
+        // if already open, maybe toggle to fully revealed (keep open)
+        // do nothing or add small pulse
+        letter.animate([{transform:'translate(-50%,-50%) scale(1)'},{transform:'translate(-50%,-50%) scale(1.02)'},{transform:'translate(-50%,-50%) scale(1)'}],{duration:420});
+      }
+    });
+
+    // accessibility: allow keyboard
+    startBtn.addEventListener('keydown',e=>{if(e.key==='Enter') startBtn.click()});
+    giftBtn.addEventListener('keydown',e=>{if(e.key==='Enter') giftBtn.click()});
+    envelope.addEventListener('keydown',e=>{if(e.key==='Enter') envelope.click()});
+    letter.addEventListener('keydown',e=>{if(e.key==='Enter') letter.click()});
+
+    // cleanup on page hide
+    window.addEventListener('beforeunload', ()=>{stopHearts();stopBlueHearts();});
+  </script></body>
+</html>
